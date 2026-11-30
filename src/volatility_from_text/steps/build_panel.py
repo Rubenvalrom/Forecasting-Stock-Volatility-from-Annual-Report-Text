@@ -16,10 +16,6 @@ GOLD   = Path("data/gold")
 
 PRICES = Path(BRONZE / "prices")
 
-
-WEEK = 5
-MONTH = 22
-
 def main(config_path):
     universe = pd.read_parquet(SILVER / "universe.parquet")
     filings = pd.read_parquet(SILVER / "filings.parquet")

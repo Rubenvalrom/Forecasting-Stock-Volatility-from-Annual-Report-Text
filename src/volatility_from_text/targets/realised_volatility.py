@@ -54,6 +54,6 @@ def forward_log_variance(var: pd.Series, t0: pd.Timestamp, horizon: int = HORIZO
     if len(window) < horizon or window.isna().any():
         return np.nan                   
 
-    mean_varianze = np.log(window.mean())
+    mean_variance = np.log(window.mean())
 
-    return mean_varianze
+    return mean_variance
