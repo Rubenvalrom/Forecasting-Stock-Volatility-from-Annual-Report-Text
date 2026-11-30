@@ -3,7 +3,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from volatility_from_text.targets.past_volatility import past_volatility_features
+from volatility_from_text.features.past_volatility import past_volatility_features
 from volatility_from_text.targets.realised_volatility import forward_log_variance
 
 HORIZON = 21

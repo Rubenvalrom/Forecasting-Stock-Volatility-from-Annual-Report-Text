@@ -6,7 +6,7 @@ import pandas as pd
 import numpy as np
 
 
-from volatility_from_text.targets.past_volatility import past_volatility_features
+from volatility_from_text.features.past_volatility import past_volatility_features
 from volatility_from_text.targets.realised_volatility import garman_klass_with_overnight_jump, forward_log_variance
 
 
@@ -15,6 +15,8 @@ BRONZE = Path("data/bronze")
 GOLD   = Path("data/gold")
 
 PRICES = Path(BRONZE / "prices")
+
+GOLD.mkdir(parents=True, exist_ok=True)
 
 def main(config_path):
     universe = pd.read_parquet(SILVER / "universe.parquet")
