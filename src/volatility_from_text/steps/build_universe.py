@@ -81,9 +81,9 @@ def main(config_path):
 
         # If the ticker has sessions missing or extra compared to `sessions` it is removed
         if not (check_session(df = df_ticker, sessions = sessions)):
-            # discarded cik
-            discarded_cik = filings[filings["ticker"] != ticker]["cik"].unique()
-            
+            # discarded cik (one per ticker)
+            discarded_cik = filings.loc[filings["ticker"] == ticker, "cik"].iloc[0]
+
             # filter 
             filings = filings[filings["ticker"] != ticker]
 

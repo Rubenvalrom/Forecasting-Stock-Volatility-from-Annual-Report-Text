@@ -1,35 +1,30 @@
-import yaml
 import argparse
 from pathlib import Path
 
 import pandas as pd
-import numpy as np
-
+import yaml
 
 from volatility_from_text.features.past_volatility import past_volatility_features
 from volatility_from_text.targets.realised_volatility import garman_klass_with_overnight_jump, forward_log_variance
 
-
-SILVER = Path("data/silver")
 BRONZE = Path("data/bronze")
-GOLD   = Path("data/gold")
+SILVER = Path("data/silver")
+GOLD = Path("data/gold")
 
-PRICES = Path(BRONZE / "prices")
+PRICES = BRONZE / "prices"
+HAR_COLS = ["vol_last_day", "vol_last_week", "vol_last_month"]
 
-GOLD.mkdir(parents=True, exist_ok=True)
 
 def main(config_path):
+    config = yaml.safe_load(Path(config_path).read_text())
+
     universe = pd.read_parquet(SILVER / "universe.parquet")
     filings = pd.read_parquet(SILVER / "filings.parquet")
 
-    config = yaml.safe_load(Path(config_path).read_text())
+    horizon = config["horizon"]
 
-    HORIZON = config['horizon']
-
-    TARGET = f"target_{HORIZON}d"
-    HAR_COLS = ["vol_last_day", "vol_last_week", "vol_last_month"]
-    PANEL_COLS = ["cik", "accession_number", "first_tradable_date", TARGET] + HAR_COLS
-
+    target = f"target_{horizon}d"
+    panel_cols = ["cik", "accession_number", "first_tradable_date", target] + HAR_COLS
 
     # The ticker is needed to find the price file of each report
     filings = filings.merge(universe[["cik", "ticker"]], on="cik", how="left")
@@ -43,7 +38,7 @@ def main(config_path):
             vol_d, vol_w, vol_m = past_volatility_features(var=var, t0=f.first_tradable_date)
 
             rows.append({
-                TARGET: forward_log_variance(var=var, t0=f.first_tradable_date, horizon=HORIZON),
+                target: forward_log_variance(var=var, t0=f.first_tradable_date, horizon=horizon),
                 "cik": f.cik,
                 "accession_number": f.accession_number,
                 "first_tradable_date": f.first_tradable_date,
@@ -53,12 +48,14 @@ def main(config_path):
             })
 
     panel = pd.DataFrame(rows)
-    panel = panel[PANEL_COLS]
+    panel = panel[panel_cols]
 
+    GOLD.mkdir(parents=True, exist_ok=True)
+    panel.to_parquet(GOLD / "panel.parquet", index=False)
+
+    print(f"{len(panel)} filings -> {GOLD / 'panel.parquet'}")
     print("Correlations with target variable:")
-    print(panel[[TARGET] + HAR_COLS].corr()[TARGET])
-
-    panel.to_parquet(GOLD / "panel.parquet")
+    print(panel[[target] + HAR_COLS].corr()[target])
 
 
 if __name__ == "__main__":
