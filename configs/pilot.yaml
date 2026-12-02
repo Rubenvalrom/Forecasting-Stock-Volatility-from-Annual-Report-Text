@@ -8,6 +8,10 @@ end_prices: "2020-02-29"   # room for the 21-day target of the last filings
 market_ticker: SPY  # SP500 index fund to determine if the market is or not closed
 horizon: 21  # sessions in the forward target window
 
+corpus_start_year: 2008   # fiscal year before the first filing (Dec-FYE companies file in Feb 2010 for FY2009)
+corpus_end_year: 2019
+min_risk_words: 200       # shorter sections are empty or "incorporated by reference"
+
 selection:
   per_sector: 10
   seed: 27

@@ -11,6 +11,11 @@ The ticker `BK` (Bank of New York Mellon) changed to `BNY`: the SEC file only li
 
 All 45 candidates pass every filter: the list was built from companies that exist today, so it has survivorship bias by construction.
 
+EDGAR-CORPUS year is the fiscal year (verified with JPMorgan), so sections are matched on report_date's year, fiscal year 2008 is needed as the previous year of the first reports.
+
+45 of the 300 filings (15%) have no usable Item 1A text (33 empty, 12 "incorporated by reference"), 38 of them financials. No section falls between 50 and 2,500 words.
+
+
 ## Bottlenecks
 With 45 companies, `build_universe.py` takes about 3 minutes the first time (SEC rate limit); with 300 it will take around 20. Later runs read from the cache.
 
@@ -19,6 +24,8 @@ With 45 companies, `build_universe.py` takes about 3 minutes the first time (SEC
 Yahoo adjusted prices change over time, so they must be frozen before any result is final.
 
 No access to CRSP/WRDS through the university, Yahoo does not guarantee access to delisted companies; therefore introducing survivorship bias.
+
+Downloading one year of EDGAR-CORPUS filtered for pilot in streaming, takes about 1 min 13 s (13 min for 11 years).
 
 ## Decisions
 `CIK` is the id of every table, since it is unique for each company. Tickers are joined from ticker to `CIK`.
