@@ -25,7 +25,7 @@ Yahoo adjusted prices change over time, so they must be frozen before any result
 
 No access to CRSP/WRDS through the university, Yahoo does not guarantee access to delisted companies; therefore introducing survivorship bias.
 
-Downloading one year of EDGAR-CORPUS filtered for pilot in streaming, takes about 1 min 13 s (13 min for 11 years).
+Downloading one year of EDGAR-CORPUS filtered for pilot in streaming, takes about 1 min 13 s (14 min 31 s for the 12 years, 2008-2019).
 
 ## Decisions
 `CIK` is the id of every table, since it is unique for each company. Tickers are joined from ticker to `CIK`.
@@ -35,6 +35,8 @@ A report accepted during the session is assigned to the next one. It is conserva
 Only `10-K` forms are used; amendments (`10-K/A`) and transition reports (`10-KT`) are excluded.
 
 Because all 45 companies survived the filters, 30 of them (10 per sector) were chosen at random with a fixed seed.
+
+EDGAR-CORPUS starts at fiscal year 2008 so every first report has a previous year for the text-change features.
 
 The earnings release (8-K) is not included in the baselines. It is left as a possible robustness check for a later stage.
 
