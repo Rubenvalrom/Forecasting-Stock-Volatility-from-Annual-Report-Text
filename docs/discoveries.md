@@ -13,7 +13,7 @@ All 45 candidates pass every filter: the list was built from companies that exis
 
 EDGAR-CORPUS year is the fiscal year (verified with JPMorgan), so sections are matched on report_date's year, fiscal year 2008 is needed as the previous year of the first reports.
 
-45 of the 300 filings (15%) have no usable Item 1A text (33 empty, 12 "incorporated by reference"), 38 of them financials. No section falls between 50 and 2,500 words.
+47 of the 300 filings (16%) have no usable Item 1A text (33 empty, 12 "incorporated by reference", 2 with out "risk factor" title), 38 of them financials. No section falls between 50 and 2,500 words.
 
 Some EDGAR-CORPUS sections start at a cross-reference to Item 1A inside Item 1 (Intel 2008-2010), so they hold the end of Item 1 followed, probably, by the real Item 1A. They could be recovered by cutting at the "Risk Factors" heading; in the pilot they are marked as unusable.
 
@@ -40,6 +40,12 @@ Because all 45 companies survived the filters, 30 of them (10 per sector) were c
 EDGAR-CORPUS starts at fiscal year 2008 so every first report has a previous year for the text-change features.
 
 The earnings release (8-K) is not included in the baselines. It is left as a possible robustness check for a later stage.
+
+
+## Open questions
+
+Unusable Item 1A sections could be partly recovered in the full universe: cutting at the "Risk Factors" heading when it is inside the text, or re-extracting the section from the original 10-K with EDGAR-CRAWLER. Each unusable section costs its own report and the change features of the next one.
+
 
 ## Next steps
 Volatility target and past-volatility features, moved from the study notebooks to the package with their tests.

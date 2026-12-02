@@ -4,7 +4,7 @@ from pathlib import Path
 import pandas as pd
 
 REPO = "hf://datasets/eloukas/edgar-corpus"
-RISK_COLS = ["cik", "year", "accession_number", "risk_text", "n_words"]
+RISK_COLS = ["cik", "year", "accession_number", "risk_text", "n_words", "has_title"]
 
 
 def load_corpus_year(year: int, ciks: set[int], folder: Path) -> pd.DataFrame:
@@ -15,7 +15,7 @@ def load_corpus_year(year: int, ciks: set[int], folder: Path) -> pd.DataFrame:
         return pd.read_parquet(path)
 
     from datasets import load_dataset # This library is big, kept here to no charge it when not needed
-    
+
     # Load dataset in streaming for fast filtering
     stream = load_dataset("json", data_files=f"{REPO}/{year}/*.jsonl", split="train", streaming=True)
     # Keep only the ciks in universe (which are stored as integers)
@@ -49,6 +49,9 @@ def match_sections(corpus: pd.DataFrame, filings: pd.DataFrame) -> pd.DataFrame:
     # Count words
     df["n_words"] = df["risk_text"].str.split().str.len()
 
+    # The section must start with its title
+    df["has_title"] = df["risk_text"].str.strip().str[:60].str.lower().str.contains("risk factors")
+    
     # Sort by cik and year
     df = df[RISK_COLS].sort_values(["cik", "year"]).reset_index(drop=True)
     return df

@@ -23,7 +23,7 @@ def main(config_path):
 
     # Item 1A sections of the universe (streamed from EDGAR-CORPUS only the first time)
     corpus_years = []
-    
+
     for year in years:
         corpus_years.append(load_corpus_year(year=year, ciks=set(universe["cik"]), folder=CORPUS))
     
@@ -35,7 +35,7 @@ def main(config_path):
     # Sanity checks before saving
     assert not sections.duplicated(["cik", "year"]).any(), "duplicated sections"
     assert sections["accession_number"].dropna().is_unique, "filing matched twice"
-
+    assert sections["accession_number"].notna().sum() == len(filings), "some filings have no section"
 
     # All sections are saved: the `min_risk_words` filter is applied later
     sections.to_parquet(SILVER / "risk_sections.parquet", index=False)
