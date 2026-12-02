@@ -15,6 +15,7 @@ EDGAR-CORPUS year is the fiscal year (verified with JPMorgan), so sections are m
 
 45 of the 300 filings (15%) have no usable Item 1A text (33 empty, 12 "incorporated by reference"), 38 of them financials. No section falls between 50 and 2,500 words.
 
+Some EDGAR-CORPUS sections start at a cross-reference to Item 1A inside Item 1 (Intel 2008-2010), so they hold the end of Item 1 followed, probably, by the real Item 1A. They could be recovered by cutting at the "Risk Factors" heading; in the pilot they are marked as unusable.
 
 ## Bottlenecks
 With 45 companies, `build_universe.py` takes about 3 minutes the first time (SEC rate limit); with 300 it will take around 20. Later runs read from the cache.
