@@ -41,10 +41,14 @@ EDGAR-CORPUS starts at fiscal year 2008 so every first report has a previous yea
 
 The earnings release (8-K) is not included in the baselines. It is left as a possible robustness check for a later stage.
 
+The 11 cases that do not have previous filings but contain an accesion number will be eliminated from the pilot
+
 
 ## Open questions
 
 Unusable Item 1A sections could be partly recovered in the full universe: cutting at the "Risk Factors" heading when it is inside the text, or re-extracting the section from the original 10-K with EDGAR-CRAWLER. Each unusable section costs its own report and the change features of the next one.
+
+Negative and Positive variables for full universe
 
 
 ## Next steps
