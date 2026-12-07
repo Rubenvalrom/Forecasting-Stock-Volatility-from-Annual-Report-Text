@@ -12,6 +12,9 @@ corpus_start_year: 2008   # fiscal year before the first filing (Dec-FYE compani
 corpus_end_year: 2019
 min_risk_words: 200       # shorter sections are empty or "incorporated by reference"
 
+lm_dictionary: data/bronze/loughran-mcdonald-dict/Loughran-McDonald_MasterDictionary_1993-2025.csv
+lm_category: Uncertainty  # dictionary category of the share feature
+
 selection:
   per_sector: 10
   seed: 27
