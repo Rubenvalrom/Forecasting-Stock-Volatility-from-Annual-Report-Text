@@ -17,6 +17,22 @@ EDGAR-CORPUS year is the fiscal year (verified with JPMorgan), so sections are m
 
 Some EDGAR-CORPUS sections start at a cross-reference to Item 1A inside Item 1 (Intel 2008-2010), so they hold the end of Item 1 followed, probably, by the real Item 1A. They could be recovered by cutting at the "Risk Factors" heading; in the pilot they are marked as unusable.
 
+HAR + text has a lower loss than the HAR in all 5 test years, with MSE and QLIKE, but the gap is small (MSE 0.261 against 0.272).
+
+The HAR halves the loss of the historical mean and beats it with every test, so the evaluation setup works.
+
+The gain of the text is zero in the 90 reports filed in February and March. It comes from the 30 reports alone in their week, 28 of them from technology companies whose fiscal year does not end in December.
+
+The weekly average gives each of those 30 reports the weight of a whole week, so they hold almost the whole weekly result (0.0327 of 0.0328 with MSE).
+
+Per report, the gain of the text is a third of the weekly one, and Diebold-Mariano with MSE is no longer significant (p = 0.088).
+
+The coefficient of `uncertainty_share_pct` is significant but negative, the opposite of the expected sign.
+
+7 of the 10 largest misses are reports filed outside February and March (QCOM, ORCL, MSFT). The text barely moves those forecasts.
+
+The purge removes no report in the pilot: there are no reports in January, and the window of the last December report (HPQ) ends before the first test report in February.
+
 ## Bottlenecks
 With 45 companies, `build_universe.py` takes about 3 minutes the first time (SEC rate limit); with 300 it will take around 20. Later runs read from the cache.
 
@@ -27,6 +43,10 @@ Yahoo adjusted prices change over time, so they must be frozen before any result
 No access to CRSP/WRDS through the university, Yahoo does not guarantee access to delisted companies; therefore introducing survivorship bias.
 
 Downloading one year of EDGAR-CORPUS filtered for pilot in streaming, takes about 1 min 13 s (14 min 31 s for the 12 years, 2008-2019).
+
+The positive result of the text depends on one company: QCOM gives about 90% of the gain. Without its 5 reports no test of the text is significant, weekly or per report.
+
+The pilot has little power: 120 test reports in 45 weeks, 30 of them with a single report.
 
 ## Decisions
 `CIK` is the id of every table, since it is unique for each company. Tickers are joined from ticker to `CIK`.
@@ -43,15 +63,37 @@ The earnings release (8-K) is not included in the baselines. It is left as a pos
 
 The 11 cases that do not have previous filings but contain an accesion number will be eliminated from the pilot
 
+Use GARCH(1,1) and create a custom one for Garman-Klass with night jump for the full universe.
+
+The three models are compared on the same 242 reports (valid text and previous year), so the gain of the text is not mixed with a change of sample.
+
+`has_previous_filing` does not enter the model: once the reports without a previous year are dropped, it is 1 in every row.
+
+`similarity_prev` enters as the log of the change (`log_text_change`) and `uncertainty_share` in percentage points, so the coefficients are easier to read.
+
+The train set of each test year only holds reports whose target window ends before the first test report.
+
+The main version of the tests is per report, with errors clustered by week (or Driscoll-Kraay), so every report has the same weight. The weekly version is kept as a robustness check.
 
 ## Open questions
 
 Unusable Item 1A sections could be partly recovered in the full universe: cutting at the "Risk Factors" heading when it is inside the text, or re-extracting the section from the original 10-K with EDGAR-CRAWLER. Each unusable section costs its own report and the change features of the next one.
 
-Negative and Positive variables for full universe
+Negative and Positive variables of the LM-dict for full universe
 
+Add `target_21d_prev` and `vol_last_month_prev` to the full universe models. Gives context to `similarity_prev` of what happened with the last year report.
+
+Remove common stopwords (e.g: the, of, and, to) for full universe, only to calculate `similarity_prev`. The list of words will be decided after finishing the pilot.
+
+Choose between errors clustered by week and Driscoll-Kraay before looking at the full universe results. Driscoll-Kraay also covers the overlap of the target windows between consecutive weeks.
+
+Break down the full universe results by sector and filing season, and repeat them without the company with the largest gain.
+
+Check whether the negative sign of `uncertainty_share_pct` comes from generic words: "may", "could", "risk" and "risks" are 74% of the uncertainty words found.
 
 ## Next steps
 Volatility target and past-volatility features, moved from the study notebooks to the package with their tests.
 
 Create a function to solve the problem of a `CIK` having multiple `tickers` since yahoo finance will proably only accept one of them.
+
+Evaluation moved from the notebook to the package with its tests, and an `evaluate` step in the Makefile.
