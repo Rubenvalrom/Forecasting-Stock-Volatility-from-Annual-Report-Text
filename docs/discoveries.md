@@ -13,9 +13,11 @@ All 45 candidates pass every filter: the list was built from companies that exis
 
 EDGAR-CORPUS year is the fiscal year (verified with JPMorgan), so sections are matched on report_date's year, fiscal year 2008 is needed as the previous year of the first reports.
 
-47 of the 300 filings (16%) have no usable Item 1A text (33 empty, 12 "incorporated by reference", 2 with out "risk factor" title), 38 of them financials. No section falls between 48 and 2,285 words: the longest unusable section has 48 words and the shortest usable one 2,285.
+47 of the 300 filings (16%) have no usable Item 1A text (33 empty, 12 "incorporated by reference", 2 with out "risk factor" title), 38 of them financials. 
 
-MS (2011, 2013, 2015) and EXC (2008, 2010, 2012) have an empty Item 1A every other year: the rows exist in EDGAR-CORPUS but the section is empty. The years in between are valid, but each of them loses its previous year.
+No section has between 49 and 2,284 words: the empty and "incorporated by reference" ones have at most 48, and the rest at least 2,285.
+
+MS (5 years) and EXC (6 years) have empty Item 1A: the rows exist in EDGAR-CORPUS but the section is empty. The years in between are valid, but each of them loses its previous year.
 
 Some EDGAR-CORPUS sections start at a cross-reference to Item 1A inside Item 1 (Intel 2008-2010), so they hold the end of Item 1 followed, probably, by the real Item 1A. They could be recovered by cutting at the "Risk Factors" heading; in the pilot they are marked as unusable.
 
@@ -38,6 +40,10 @@ The purge removes no report in the pilot: there are no reports in January, and t
 The positive result of the text depends on one company: QCOM gives about 90% of the net gain, DTE adds another 52%, and other companies take away about 42%. Without the 5 QCOM reports no test of the text is significant, weekly or per report.
 
 The pilot has little power: 120 test reports in 45 weeks, 30 of them with a single report.
+
+The MCS per report with MSE depends on the block length: the HAR is out with blocks of 11 reports (p = 0.033), but with blocks of 8 (first run) p = 0.054 and it would stay in a 95% set.
+
+The lowest similarity scores are due to changes in the writing style, where they change from "we" to the third person.
 
 ## Bottlenecks
 With 45 companies, `build_universe.py` takes about 3 minutes the first time (SEC rate limit); with 300 it will take around 20. Later runs read from the cache.
@@ -63,11 +69,13 @@ EDGAR-CORPUS starts at fiscal year 2008 so every first report has a previous yea
 
 The earnings release (8-K) is not included in the baselines. It is left as a possible robustness check for a later stage.
 
-The 11 panel reports with valid text but no valid previous year are dropped from the pilot. Keeping them with `similarity_prev = 0` would say that their text changed completely, a false value for a report that has nothing to compare with.
+Reports with valid text but no valid previous year are dropped, in the pilot (11) and in the full universe, for all models. Filling similarity_prev with a constant plus a flag would let those rows affect the other coefficients without controlling for the text change, and in the ridge model the fill value itself would change the forecasts. The number of dropped reports is reported by sector and year.
 
 Use GARCH(1,1) and create a custom one for Garman-Klass with night jump for the full universe.
 
 A risk section is valid if it has at least 200 words and the "Risk Factors" title in its first 60 characters.
+
+The title is removed whether it has 1 or 2 lines.
 
 `similarity_prev` is the cosine similarity of word counts, not of TF-IDF. TF-IDF weights depend on how many documents contain each word, so fitting them would use the reports of the test years; word counts only need the two texts of each pair, as in Lazy Prices (Cohen, Malloy and Nguyen, 2020).
 
@@ -77,11 +85,17 @@ The three models are compared on the same 242 reports (valid text and previous y
 
 `similarity_prev` enters as the log of the change (`log_text_change`) because its values are compressed near 1 (median 0.998). `uncertainty_share` enters in percentage points, so its coefficient is easier to read.
 
+In the pilot only `uncertainty_share` will be used, other variables like "positive" will be excluded.
+
 The train set of each test year only holds reports whose target window ends before the first test report.
 
 The main version of the tests is per report, with errors clustered by week (or Driscoll-Kraay), so every report has the same weight. The weekly version is kept as a robustness check.
 
 Out of scope: LightGBM (too few reports and features for a non-linear model, and tuning inside every split) and Realized GARCH (the Garman-Klass GARCH already covers the comparison with the HAR).
+
+Test years are fixed: from 2015 to 2019.
+
+The target window counts as 4 weeks (rounding 21 sessions / 5) . The same value sets the HLN correction, the Newey-West lags (at least 4 − 1 = 3, the same as the Newey-West rule) and the blocks of the Model Confidence Set (90% confidence). A first run mixed 5 weeks for the tests and blocks of 3 for the MCS; it was unified after seeing the results.
 
 ## Open questions
 
@@ -103,3 +117,5 @@ Check whether the negative sign of `uncertainty_share_pct` comes from generic wo
 Create a function to solve the problem of a `CIK` having multiple `tickers` since yahoo finance will proably only accept one of them.
 
 Evaluation moved from the notebook to the package with its tests, and an `evaluate` step in the Makefile.
+
+Full universe
