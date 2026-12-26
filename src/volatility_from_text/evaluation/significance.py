@@ -1,6 +1,6 @@
 import numpy as np
 import pandas as pd
-import statmodels.api as sm
+import statsmodels.api as sm
 from scipy import stats
 
 def newey_west_max_lags(n_periods: int, horizon: int) -> int:

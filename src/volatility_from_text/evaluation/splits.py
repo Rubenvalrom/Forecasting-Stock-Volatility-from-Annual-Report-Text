@@ -1,7 +1,7 @@
 import numpy as np
 import pandas as pd
 
-def target_end_date(first_tradable_date: str | pd.Timestamp, sessions: pd.DatetimeIndex = sessions, horizon: int = HORIZON) -> np.datetime64:
+def target_end_date(first_tradable_date: str | pd.Timestamp, sessions: pd.DatetimeIndex, horizon: int) -> np.datetime64:
     """
     Return the last session of the target window that starts at `first_tradable_date`.
 

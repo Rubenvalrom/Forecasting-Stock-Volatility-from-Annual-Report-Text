@@ -1,4 +1,3 @@
-import numpy as np
 import pandas as pd
 import statsmodels.api as sm
 
@@ -45,7 +44,7 @@ def predict_ols(train: pd.DataFrame, test: pd.DataFrame, cols: list[str], target
 
     model = sm.OLS(y_train, X_train).fit()
 
-    X_test = sm.add_constant(test[cols])
+    X_test = sm.add_constant(test[cols], has_constant="add")
     X_test = X_test[X_train.columns]
     res = model.predict(X_test)
     return res, model
