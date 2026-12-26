@@ -119,3 +119,5 @@ Create a function to solve the problem of a `CIK` having multiple `tickers` sinc
 Evaluation moved from the notebook to the package with its tests, and an `evaluate` step in the Makefile.
 
 Full universe
+
+Log each run in MLflow (configuration, metrics and results table) in the full universe.
