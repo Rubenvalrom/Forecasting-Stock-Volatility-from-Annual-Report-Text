@@ -4,6 +4,7 @@ from pathlib import Path
 import pandas as pd
 import yaml
 
+from volatility_from_text.console import console, print_saved
 from volatility_from_text.data.align_filings_to_market import first_tradable_date
 from volatility_from_text.data.filings import filings_table, ten_k_filings
 from volatility_from_text.data.prices import get_prices
@@ -48,8 +49,8 @@ def main(config_path):
 
     differs = (table["first_tradable_date"] != table["filing_date"]).mean()
 
-    print(f"{len(table)} filings -> {SILVER / 'filings.parquet'} ")  
-    print(f"({differs:.0%} with first tradable date after the filing date)")
+    print_saved(len(table), name="filings", path=SILVER / "filings.parquet")
+    console.print(f"  ({differs:.0%} with first tradable date after the filing date)")
 
 
 if __name__ == "__main__":

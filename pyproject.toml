@@ -22,6 +22,7 @@ dependencies = [
     "mlflow",
     "datasets",
     "huggingface_hub",
+    "rich",
 ]
 
 [project.optional-dependencies]

@@ -4,6 +4,7 @@ from pathlib import Path
 import pandas as pd
 import yaml
 
+from volatility_from_text.console import console, print_saved
 from volatility_from_text.data.filings import ten_k_filings
 from volatility_from_text.data.prices import check_session, get_prices
 from volatility_from_text.data.sec_api import get_json
@@ -107,7 +108,8 @@ def main(config_path):
     discards.to_csv(SILVER / "universe_discards.csv", index=False)
 
     # Final message with the number of companies kept and defective
-    print(f"{len(universe)} companies -> {SILVER / 'universe.parquet'} ({len(discards)} discarded)")
+    print_saved(len(universe), name="companies", path=SILVER / "universe.parquet")
+    console.print(f"  ({len(discards)} discarded)")
 
 
 if __name__ == "__main__":

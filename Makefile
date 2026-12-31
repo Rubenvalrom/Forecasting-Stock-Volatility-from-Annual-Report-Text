@@ -18,5 +18,4 @@ data:
 evaluate:
 	python -m volatility_from_text.steps.evaluate --config $(CONFIG)
 
-all:
-	@echo "Pipeline not built yet"
+all: data evaluate

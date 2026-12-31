@@ -4,6 +4,7 @@ from pathlib import Path
 import pandas as pd
 import yaml
 
+from volatility_from_text.console import console, print_saved, print_table
 from volatility_from_text.features.past_volatility import past_volatility_features
 from volatility_from_text.targets.realised_volatility import garman_klass_with_overnight_jump, forward_log_variance
 
@@ -53,9 +54,11 @@ def main(config_path):
     GOLD.mkdir(parents=True, exist_ok=True)
     panel.to_parquet(GOLD / "panel.parquet", index=False)
 
-    print(f"{len(panel)} filings -> {GOLD / 'panel.parquet'}")
-    print("Correlations with target variable:")
-    print(panel[[target] + HAR_COLS].corr()[target])
+    print_saved(len(panel), name="filings", path=GOLD / "panel.parquet")
+    console.print()
+
+    correlations = panel[[target] + HAR_COLS].corr()[[target]].rename_axis("Variable")
+    print_table(correlations, title="Correlations with target variable")
 
 
 if __name__ == "__main__":

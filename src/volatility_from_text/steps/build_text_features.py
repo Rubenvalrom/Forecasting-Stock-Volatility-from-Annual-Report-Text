@@ -4,6 +4,7 @@ from pathlib import Path
 import pandas as pd
 import yaml
 
+from volatility_from_text.console import console, print_saved
 from volatility_from_text.features.text import load_lm_category, text_features
 
 SILVER = Path("data/silver")
@@ -42,8 +43,8 @@ def main(config_path: str) -> None:
     GOLD.mkdir(parents=True, exist_ok=True)
     table.to_parquet(GOLD / "text_features.parquet", index=False)
 
-    print(f"{len(table)} filings -> {GOLD / 'text_features.parquet'}")
-    print(f"({table['valid_text'].sum()} with valid text, {table['has_previous_filing'].sum()} with a previous filing)")
+    print_saved(len(table), name="filings", path=GOLD / "text_features.parquet")
+    console.print(f"  ({table['valid_text'].sum()} with valid text, {table['has_previous_filing'].sum()} with a previous filing)")
 
 
 if __name__ == "__main__":

@@ -4,6 +4,7 @@ from pathlib import Path
 import pandas as pd
 import yaml
 
+from volatility_from_text.console import print_saved
 from volatility_from_text.data.edgar_corpus import load_corpus_year, match_sections
 
 BRONZE = Path("data/bronze")
@@ -40,7 +41,7 @@ def main(config_path):
     # All sections are saved: the `min_risk_words` filter is applied later
     sections.to_parquet(SILVER / "risk_sections.parquet", index=False)
 
-    print(f"{len(sections)} sections")
+    print_saved(len(sections), name="sections", path=SILVER / "risk_sections.parquet")
 
 
 
