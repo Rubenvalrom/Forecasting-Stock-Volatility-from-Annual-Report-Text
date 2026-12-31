@@ -1,6 +1,6 @@
 CONFIG ?= configs/pilot.yaml
 
-.PHONY: setup test data all
+.PHONY: setup test data evaluate all
 
 setup:
 	pip install -e ".[dev]"
@@ -14,6 +14,9 @@ data:
 	python -m volatility_from_text.steps.build_panel --config $(CONFIG)
 	python -m volatility_from_text.steps.extract_risk_sections --config $(CONFIG)
 	python -m volatility_from_text.steps.build_text_features --config $(CONFIG)
+
+evaluate:
+	python -m volatility_from_text.steps.evaluate --config $(CONFIG)
 
 all:
 	@echo "Pipeline not built yet"
