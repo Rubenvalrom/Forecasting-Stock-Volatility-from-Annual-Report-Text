@@ -116,8 +116,6 @@ Check whether the negative sign of `uncertainty_share_pct` comes from generic wo
 ## Next steps
 Create a function to solve the problem of a `CIK` having multiple `tickers` since yahoo finance will proably only accept one of them.
 
-Evaluation moved from the notebook to the package with its tests, and an `evaluate` step in the Makefile.
-
 Full universe
 
 Log each run in MLflow (configuration, metrics and results table) in the full universe.
