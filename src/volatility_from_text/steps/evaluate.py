@@ -26,8 +26,6 @@ PRICES = BRONZE / "prices"
 HAR_COLS = ["vol_last_day", "vol_last_week", "vol_last_month"]
 TEXT_COLS = ["uncertainty_share_pct", "log_length", "log_text_change"]
 
-TEST_YEARS = [2015, 2016, 2017, 2018, 2019]
-
 # Columns of the saved table: the realized target and the forecast of each model
 PRED_COLS = ["accession_number", "cik", "first_tradable_date", "test_year", "true_vol", "mean", "har", "har_text"]
 
@@ -261,19 +259,24 @@ def main(config_path: str) -> None:
 
     horizon = config["horizon"]
     horizon_weeks = max(1, round(horizon / 5))  # weeks covered by the target window
+    test_years = config["test_years"]
+    market_ticker = pd.read_parquet(BRONZE / "prices" / f"{config['market_ticker']}.parquet")
+
+    # Normalize as a precaution (dates to timestamps at 00:00:00)
+    sessions = market_ticker.index.normalize()
 
     # Target and HAR variables from step 3 and text features from step 5
     panel = pd.read_parquet(GOLD / "panel.parquet")
     text_features = pd.read_parquet(GOLD / "text_features.parquet")
 
-    sp500 = pd.read_parquet(BRONZE / "prices" / "SPY.parquet")
-    # Normalize as a precaution (dates to timestamps at 00:00:00)
-    sessions = sp500.index.normalize()
-
+  
     table = model_table(panel, text_features, sessions, horizon)
 
     # Forecasts of the three models for each test report
-    predictions = walk_forward_predictions(table, TEST_YEARS)
+    predictions = walk_forward_predictions(table, test_years)
+
+    assert predictions["accession_number"].is_unique, "duplicated reports"
+    assert predictions[PRED_COLS].notna().all().all(), "missing forecasts"
 
     # Diebold-Mariano, Clark-West and Model Confidence Set, by week and per report
     dm_table, cw_table, mcs_table = significance_tables(predictions, horizon_weeks, config["mcs"])
@@ -289,6 +292,10 @@ def main(config_path: str) -> None:
     print_table(cw_table, title="Clark-West (MSE)")
     console.print()
     print_table(mcs_table, title="Model Confidence Set p-values")
+
+    dm_table.to_csv(GOLD / "diebold_mariano.csv")
+    cw_table.to_csv(GOLD / "clark_west.csv")
+    mcs_table.to_csv(GOLD / "mcs.csv")
 
 
 if __name__ == "__main__":

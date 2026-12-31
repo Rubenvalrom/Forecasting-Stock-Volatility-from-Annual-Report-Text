@@ -4,6 +4,7 @@ start: "2010-01-01"
 end: "2019-12-31"
 start_prices: "2009-01-01" # one extra year for the past-volatility features
 end_prices: "2020-02-29"   # room for the 21-day target of the last filings
+test_years: [2015, 2016, 2017, 2018, 2019]
 
 market_ticker: SPY  # SP500 index fund to determine if the market is or not closed
 horizon: 21  # sessions in the forward target window
